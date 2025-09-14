@@ -1,0 +1,649 @@
+import { Card, CardContent } from "@/components/ui/card";
+import { TrendingUp, Users, CheckCircle, Clock } from "lucide-react";
+
+const statsData = [
+  {
+    title: "Active Drives",
+    value: "12",
+    subtitle: "This month",
+    icon: TrendingUp,
+    gradient: "bg-gradient-primary",
+  },
+  {
+    title: "Applications Sent",
+    value: "8",
+    subtitle: "Total applications",
+    icon: Users,
+    gradient: "bg-gradient-secondary",
+  },
+  {
+    title: "Shortlisted",
+    value: "3",
+    subtitle: "Awaiting interviews",
+    icon: CheckCircle,
+    gradient: "bg-accent",
+  },
+  {
+    title: "Pending",
+    value: "5",
+    subtitle: "Under review",
+    icon: Clock,
+    gradient: "bg-warning",
+  },
+];
+
+const StatsCards = () => {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+      {statsData.map((stat, index) => (
+        <Card key={index} className="bg-gradient-card border-border/60 shadow-soft hover:shadow-medium transition-all duration-300">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-muted-foreground text-sm font-medium">
+                  {stat.title}
+                </p>
+                <p className="text-3xl font-bold text-foreground mt-1">
+                  {stat.value}
+                </p>
+                <p className="text-muted-foreground text-xs mt-1">
+                  {stat.subtitle}
+                </p>
+              </div>
+              <div className={`${stat.gradient} p-3 rounded-lg shadow-soft`}>
+                <stat.icon className="w-6 h-6 text-white" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+};
+
+export default StatsCards;
+import { Bell, User, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+
+const Header = () => {
+  return (
+    <header className="bg-card border-b border-border/60 px-6 py-4">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-4">
+          <div className="bg-gradient-primary rounded-lg p-2">
+            <div className="text-primary-foreground font-bold text-lg">PT</div>
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-foreground">Placement Tracker</h1>
+            <p className="text-muted-foreground text-sm">Your career opportunities hub</p>
+          </div>
+        </div>
+        
+        <div className="flex items-center space-x-4 max-w-md flex-1 mx-8">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+            <Input 
+              placeholder="Search companies, roles..." 
+              className="pl-10 bg-muted/50 border-border/60 focus:border-primary"
+            />
+          </div>
+        </div>
+        
+        <div className="flex items-center space-x-3">
+          <Button variant="ghost" size="icon" className="relative">
+            <Bell className="w-5 h-5" />
+            <Badge className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center text-xs bg-accent">
+              3
+            </Badge>
+          </Button>
+          
+          <Button variant="ghost" size="icon">
+            <User className="w-5 h-5" />
+          </Button>
+        </div>
+      </div>
+    </header>
+  );
+};
+
+export default Header;
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Calendar, MapPin, DollarSign, Users, Clock } from "lucide-react";
+
+interface OpportunityCardProps {
+  company: string;
+  role: string;
+  type: "internship" | "placement";
+  location: string;
+  package?: string;
+  deadline: string;
+  applicants: number;
+  status: "open" | "applied" | "shortlisted" | "closed";
+  description: string;
+  logo?: string;
+}
+
+const OpportunityCard = ({
+  company,
+  role,
+  type,
+  location,
+  package: packageAmount,
+  deadline,
+  applicants,
+  status,
+  description,
+}: OpportunityCardProps) => {
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "open":
+        return "bg-accent text-accent-foreground";
+      case "applied":
+        return "bg-primary text-primary-foreground";
+      case "shortlisted":
+        return "bg-secondary text-secondary-foreground";
+      case "closed":
+        return "bg-muted text-muted-foreground";
+      default:
+        return "bg-muted text-muted-foreground";
+    }
+  };
+
+  const canApply = status === "open";
+
+  return (
+    <Card className="bg-gradient-card border-border/60 shadow-soft hover:shadow-medium transition-all duration-300 group">
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center space-x-3">
+            <div className="w-12 h-12 bg-gradient-primary rounded-lg flex items-center justify-center">
+              <span className="text-primary-foreground font-bold text-lg">
+                {company.charAt(0)}
+              </span>
+            </div>
+            <div>
+              <h3 className="font-bold text-foreground text-lg group-hover:text-primary transition-colors">
+                {role}
+              </h3>
+              <p className="text-muted-foreground font-medium">{company}</p>
+            </div>
+          </div>
+          <Badge className={getStatusColor(status)} variant="secondary">
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </Badge>
+        </div>
+      </CardHeader>
+      
+      <CardContent className="space-y-4">
+        <p className="text-muted-foreground text-sm leading-relaxed">
+          {description}
+        </p>
+        
+        <div className="grid grid-cols-2 gap-4">
+          <div className="flex items-center space-x-2 text-sm">
+            <Badge variant="outline" className="capitalize border-primary/20">
+              {type}
+            </Badge>
+          </div>
+          <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+            <MapPin className="w-4 h-4" />
+            <span>{location}</span>
+          </div>
+          {packageAmount && (
+            <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+              <DollarSign className="w-4 h-4" />
+              <span>{packageAmount}</span>
+            </div>
+          )}
+          <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+            <Users className="w-4 h-4" />
+            <span>{applicants} applied</span>
+          </div>
+        </div>
+        
+        <div className="flex items-center justify-between pt-2">
+          <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+            <Clock className="w-4 h-4" />
+            <span>Deadline: {deadline}</span>
+          </div>
+          
+          <Button 
+            variant={canApply ? "default" : "outline"} 
+            size="sm"
+            disabled={!canApply}
+            className={canApply ? "bg-gradient-primary hover:opacity-90" : ""}
+          >
+            {status === "applied" ? "Applied" : 
+             status === "shortlisted" ? "Shortlisted" : 
+             status === "closed" ? "Closed" : "Apply Now"}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default OpportunityCard;
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Internship & Placement Tracker - Student Career Portal</title>
+    <meta name="description" content="Track internship opportunities, placement drives, and application status. One-click applications, deadline reminders, and career management for students." />
+    <meta name="author" content="Lovable" />
+
+    <meta property="og:title" content="e3a89241-0b92-4cbf-a3e6-64affff808d1" />
+    <meta property="og:description" content="Lovable Generated Project" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@lovable_dev" />
+    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 210 20% 98%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 204 94% 45%;
+    --primary-foreground: 0 0% 98%;
+    --primary-glow: 204 100% 60%;
+
+    --secondary: 199 89% 48%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 142 76% 36%;
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --warning: 48 96% 53%;
+    --warning-foreground: 26 83% 14%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 204 94% 45%;
+
+    --radius: 0.75rem;
+
+    /* Professional gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    --gradient-secondary: linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary)));
+    --gradient-hero: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(210 20% 99%) 100%);
+    
+    /* Professional shadows */
+    --shadow-soft: 0 2px 8px -2px hsl(var(--primary) / 0.1);
+    --shadow-medium: 0 4px 16px -4px hsl(var(--primary) / 0.15);
+    --shadow-strong: 0 8px 32px -8px hsl(var(--primary) / 0.2);
+    
+    /* Smooth transitions */
+    --transition-all: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-colors: color 0.2s ease-in-out, background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+import { useState } from "react";
+import Header from "@/components/layout/Header";
+import StatsCards from "@/components/dashboard/StatsCards";
+import OpportunityCard from "@/components/opportunities/OpportunityCard";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Filter, Plus } from "lucide-react";
+
+const mockOpportunities = [
+  {
+    company: "Google",
+    role: "Software Engineer Intern",
+    type: "internship" as const,
+    location: "Bangalore",
+    package: "₹80,000/month",
+    deadline: "Dec 15, 2024",
+    applicants: 234,
+    status: "open" as const,
+    description: "Join our team to work on cutting-edge technologies and build scalable solutions used by millions worldwide.",
+  },
+  {
+    company: "Microsoft",
+    role: "Full Stack Developer",
+    type: "placement" as const,
+    location: "Hyderabad",
+    package: "₹18-22 LPA",
+    deadline: "Dec 20, 2024",
+    applicants: 156,
+    status: "applied" as const,
+    description: "Develop cloud-native applications and contribute to Azure services. Work with a diverse team of engineers.",
+  },
+  {
+    company: "Amazon",
+    role: "SDE Intern",
+    type: "internship" as const,
+    location: "Chennai",
+    package: "₹75,000/month",
+    deadline: "Jan 5, 2025",
+    applicants: 189,
+    status: "shortlisted" as const,
+    description: "Build innovative features for Amazon's e-commerce platform. Gain hands-on experience with AWS technologies.",
+  },
+  {
+    company: "Flipkart",
+    role: "Product Manager",
+    type: "placement" as const,
+    location: "Bangalore",
+    package: "₹25-30 LPA",
+    deadline: "Dec 10, 2024",
+    applicants: 89,
+    status: "closed" as const,
+    description: "Drive product strategy and work closely with engineering teams to deliver customer-centric solutions.",
+  },
+  {
+    company: "Swiggy",
+    role: "Data Scientist",
+    type: "placement" as const,
+    location: "Mumbai",
+    package: "₹15-20 LPA",
+    deadline: "Dec 25, 2024",
+    applicants: 67,
+    status: "open" as const,
+    description: "Analyze large datasets to derive insights and build ML models to improve user experience and business outcomes.",
+  },
+  {
+    company: "Zomato",
+    role: "Frontend Developer",
+    type: "internship" as const,
+    location: "Gurgaon",
+    package: "₹60,000/month",
+    deadline: "Jan 15, 2025",
+    applicants: 123,
+    status: "open" as const,
+    description: "Create engaging user interfaces and improve the web experience for millions of food lovers across India.",
+  },
+];
+
+const Index = () => {
+  const [activeTab, setActiveTab] = useState("all");
+
+  const filteredOpportunities = mockOpportunities.filter(opportunity => {
+    if (activeTab === "all") return true;
+    if (activeTab === "internships") return opportunity.type === "internship";
+    if (activeTab === "placements") return opportunity.type === "placement";
+    if (activeTab === "applied") return opportunity.status === "applied" || opportunity.status === "shortlisted";
+    return true;
+  });
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      
+      <main className="container mx-auto px-6 py-8">
+        <div className="mb-8">
+          <h2 className="text-3xl font-bold text-foreground mb-2">
+            Welcome back! 👋
+          </h2>
+          <p className="text-muted-foreground">
+            Track your applications and discover new opportunities
+          </p>
+        </div>
+        
+        <StatsCards />
+        
+        <div className="bg-card rounded-xl border border-border/60 shadow-soft p-6">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-xl font-bold text-foreground">
+              Latest Opportunities
+            </h3>
+            <div className="flex items-center space-x-3">
+              <Button variant="outline" size="sm">
+                <Filter className="w-4 h-4 mr-2" />
+                Filter
+              </Button>
+              <Button size="sm" className="bg-gradient-primary">
+                <Plus className="w-4 h-4 mr-2" />
+                Add Drive
+              </Button>
+            </div>
+          </div>
+          
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
+            <TabsList className="grid w-full grid-cols-4 bg-muted/50">
+              <TabsTrigger value="all" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                All ({mockOpportunities.length})
+              </TabsTrigger>
+              <TabsTrigger value="internships" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                Internships ({mockOpportunities.filter(o => o.type === "internship").length})
+              </TabsTrigger>
+              <TabsTrigger value="placements" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                Placements ({mockOpportunities.filter(o => o.type === "placement").length})
+              </TabsTrigger>
+              <TabsTrigger value="applied" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                Applied ({mockOpportunities.filter(o => o.status === "applied" || o.status === "shortlisted").length})
+              </TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value={activeTab} className="mt-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {filteredOpportunities.map((opportunity, index) => (
+                  <OpportunityCard key={index} {...opportunity} />
+                ))}
+              </div>
+              
+              {filteredOpportunities.length === 0 && (
+                <div className="text-center py-12">
+                  <p className="text-muted-foreground mb-4">No opportunities found for this filter</p>
+                  <Button variant="outline" onClick={() => setActiveTab("all")}>
+                    View All Opportunities
+                  </Button>
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default Index;
+import type { Config } from "tailwindcss";
+
+export default {
+  darkMode: ["class"],
+  content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
+  prefix: "",
+  theme: {
+    container: {
+      center: true,
+      padding: "2rem",
+      screens: {
+        "2xl": "1400px",
+      },
+    },
+    extend: {
+      colors: {
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
+        primary: {
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
+          glow: "hsl(var(--primary-glow))",
+        },
+        secondary: {
+          DEFAULT: "hsl(var(--secondary))",
+          foreground: "hsl(var(--secondary-foreground))",
+        },
+        destructive: {
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          foreground: "hsl(var(--warning-foreground))",
+        },
+        muted: {
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
+        },
+        accent: {
+          DEFAULT: "hsl(var(--accent))",
+          foreground: "hsl(var(--accent-foreground))",
+        },
+        popover: {
+          DEFAULT: "hsl(var(--popover))",
+          foreground: "hsl(var(--popover-foreground))",
+        },
+        card: {
+          DEFAULT: "hsl(var(--card))",
+          foreground: "hsl(var(--card-foreground))",
+        },
+        sidebar: {
+          DEFAULT: "hsl(var(--sidebar-background))",
+          foreground: "hsl(var(--sidebar-foreground))",
+          primary: "hsl(var(--sidebar-primary))",
+          "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
+          accent: "hsl(var(--sidebar-accent))",
+          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
+          border: "hsl(var(--sidebar-border))",
+          ring: "hsl(var(--sidebar-ring))",
+        },
+      },
+      backgroundImage: {
+        'gradient-primary': 'var(--gradient-primary)',
+        'gradient-secondary': 'var(--gradient-secondary)',
+        'gradient-hero': 'var(--gradient-hero)',
+        'gradient-card': 'var(--gradient-card)',
+      },
+      boxShadow: {
+        'soft': 'var(--shadow-soft)',
+        'medium': 'var(--shadow-medium)',
+        'strong': 'var(--shadow-strong)',
+      },
+      transitionTimingFunction: {
+        'smooth': 'cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+      borderRadius: {
+        lg: "var(--radius)",
+        md: "calc(var(--radius) - 2px)",
+        sm: "calc(var(--radius) - 4px)",
+      },
+      keyframes: {
+        "accordion-down": {
+          from: {
+            height: "0",
+          },
+          to: {
+            height: "var(--radix-accordion-content-height)",
+          },
+        },
+        "accordion-up": {
+          from: {
+            height: "var(--radix-accordion-content-height)",
+          },
+          to: {
+            height: "0",
+          },
+        },
+      },
+      animation: {
+        "accordion-down": "accordion-down 0.2s ease-out",
+        "accordion-up": "accordion-up 0.2s ease-out",
+      },
+    },
+  },
+  plugins: [require("tailwindcss-animate")],
+} satisfies Config;
